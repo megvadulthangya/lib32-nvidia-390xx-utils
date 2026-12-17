@@ -1,7 +1,5 @@
-# Maintainer: Philip Müller <philm[at]manjaro[dog]org>
-# Maintainer: Mark Wagie <mark at manjaro dot org>
-# Contributor: Helmut Stult
-# Contributor: Jonathon Fernyhough
+# Maintainer: Jonathon Fernyhough <jonathon+m2x+dev>
+# Contributor: vnctdj
 # Contributor: Alonso Rodriguez <alonsorodi20 (at) gmail (dot) com>
 # Contributor: Thomas Baechler <thomas@archlinux.org>
 # Contributor: James Rayner <iphitus@gmail.com>
@@ -10,9 +8,10 @@ _pkgbasename=nvidia-390xx-utils
 pkgbase=lib32-$_pkgbasename
 pkgname=('lib32-nvidia-390xx-utils' 'lib32-opencl-nvidia-390xx')
 pkgver=390.157
-pkgrel=4
+pkgrel=2
 arch=('x86_64')
 url="http://www.nvidia.com/"
+#makedepends=('nvidia-libgl')  # To avoid conflict during installation in the build chroot
 license=('custom')
 options=('!strip')
 _pkg="NVIDIA-Linux-x86_64-${pkgver}"
@@ -34,11 +33,11 @@ build() {
 }
 
 package_lib32-opencl-nvidia-390xx() {
-    pkgdesc="OpenCL implemention for NVIDIA (32-bit)"
+    pkgdesc="OpenCL implemention for NVIDIA (32-bit), 390xx legacy branch"
     depends=('lib32-zlib' 'lib32-gcc-libs')
-    optdepends=('opencl-headers: headers necessary for OpenCL development')
-    provides=('lib32-opencl-driver' "lib32-opencl-nvidia=$pkgver")
     conflicts=('lib32-opencl-nvidia')
+    optdepends=('opencl-headers: headers necessary for OpenCL development')
+    provides=('lib32-opencl-driver')
 
     cd "${_pkg}"/32
 
@@ -53,13 +52,11 @@ package_lib32-opencl-nvidia-390xx() {
 }
 
 package_lib32-nvidia-390xx-utils() {
-    pkgdesc="NVIDIA drivers utilities (32-bit)"
-    depends=('lib32-zlib' 'lib32-gcc-libs' 'lib32-libglvnd' "nvidia-390xx-utils=$pkgver")
-    optdepends=('lib32-opencl-nvidia')
-    provides=('lib32-vulkan-driver' 'lib32-opengl-driver' 'lib32-nvidia-390xx-libgl' "lib32-nvidia-utils=$pkgver")
-    conflicts=('lib32-nvidia-libgl' 'lib32-nvidia-utils')
-    replaces=('lib32-nvidia-libgl')
-    install="${pkgname}.install"
+    pkgdesc="NVIDIA drivers utilities (32-bit), 390xx legacy branch"
+    depends=('lib32-zlib' 'lib32-gcc-libs' 'lib32-libglvnd' 'nvidia-390xx-utils')
+    optdepends=('lib32-opencl-nvidia-390xx: OpenCL support')
+    conflicts=('lib32-nvidia-utils')
+    provides=('lib32-vulkan-driver' 'lib32-opengl-driver' 'lib32-nvidia-390xx-libgl' 'lib32-nvidia-utils')
 
     cd "${_pkg}"/32
 
@@ -88,7 +85,7 @@ package_lib32-nvidia-390xx-utils() {
     install -D -m755 "libvdpau_nvidia.so.${pkgver}" "${pkgdir}/usr/lib32/vdpau/libvdpau_nvidia.so.${pkgver}"
 
     # nvidia-tls library
-    install -Dm755 "tls/libnvidia-tls.so.${pkgver}" "${pkgdir}/usr/lib32/libnvidia-tls.so.${pkgver}"
+    install -D -m755 "tls/libnvidia-tls.so.${pkgver}" "${pkgdir}/usr/lib32/libnvidia-tls.so.${pkgver}"
 
     # CUDA
     install -D -m755 "libcuda.so.${pkgver}" "${pkgdir}/usr/lib32/libcuda.so.${pkgver}"
