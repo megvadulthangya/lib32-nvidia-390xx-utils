@@ -1,14 +1,18 @@
-# Maintainer: Jonathon Fernyhough <jonathon+m2x+dev>
+# Maintainer: Gyöngyösi Gábor <gabor at gshoots dot hu>
+# Contributor: Jonathon Fernyhough <jonathon+m2x+dev>
 # Contributor: vnctdj
 # Contributor: Alonso Rodriguez <alonsorodi20 (at) gmail (dot) com>
 # Contributor: Thomas Baechler <thomas@archlinux.org>
 # Contributor: James Rayner <iphitus@gmail.com>
 
 _pkgbasename=nvidia-390xx-utils
-pkgbase=lib32-$_pkgbasename
-pkgname=('lib32-nvidia-390xx-utils' 'lib32-opencl-nvidia-390xx')
+pkgbase="lib32-${_pkgbasename}-debian-based"
+pkgname=(
+    'lib32-nvidia-390xx-utils-debian-based'
+    'lib32-opencl-nvidia-390xx-debian-based'
+)
 pkgver=390.157
-pkgrel=2
+pkgrel=1
 arch=('x86_64')
 url="http://www.nvidia.com/"
 #makedepends=('nvidia-libgl')  # To avoid conflict during installation in the build chroot
@@ -29,15 +33,15 @@ create_links() {
 }
 
 build() {
-    sh ${_pkg}.run --extract-only
+    sh "${_pkg}.run" --extract-only
 }
 
-package_lib32-opencl-nvidia-390xx() {
+package_lib32-opencl-nvidia-390xx-debian-based() {
     pkgdesc="OpenCL implemention for NVIDIA (32-bit), 390xx legacy branch"
     depends=('lib32-zlib' 'lib32-gcc-libs')
-    conflicts=('lib32-opencl-nvidia')
+    conflicts=('lib32-opencl-nvidia' 'lib32-opencl-nvidia-390xx')
     optdepends=('opencl-headers: headers necessary for OpenCL development')
-    provides=('lib32-opencl-driver')
+    provides=('lib32-opencl-driver' "lib32-opencl-nvidia=${pkgver}")
 
     cd "${_pkg}"/32
 
@@ -48,15 +52,15 @@ package_lib32-opencl-nvidia-390xx() {
     create_links
 
     mkdir -p "${pkgdir}/usr/share/licenses"
-    ln -s $_pkgbasename "${pkgdir}/usr/share/licenses/lib32-opencl-nvidia"
+    ln -s nvidia "${pkgdir}/usr/share/licenses/lib32-opencl-nvidia"
 }
 
-package_lib32-nvidia-390xx-utils() {
+package_lib32-nvidia-390xx-utils-debian-based() {
     pkgdesc="NVIDIA drivers utilities (32-bit), 390xx legacy branch"
-    depends=('lib32-zlib' 'lib32-gcc-libs' 'lib32-libglvnd' 'nvidia-390xx-utils')
-    optdepends=('lib32-opencl-nvidia-390xx: OpenCL support')
-    conflicts=('lib32-nvidia-utils')
-    provides=('lib32-vulkan-driver' 'lib32-opengl-driver' 'lib32-nvidia-390xx-libgl' 'lib32-nvidia-utils')
+    depends=('lib32-zlib' 'lib32-gcc-libs' 'lib32-libglvnd' "nvidia-390xx-utils-debian-based=${pkgver}")
+    optdepends=('lib32-opencl-nvidia-390xx-debian-based: 32-bit OpenCL support')
+    conflicts=('lib32-nvidia-libgl' 'lib32-nvidia-utils' 'lib32-nvidia-390xx-utils')
+    provides=('lib32-vulkan-driver' 'lib32-opengl-driver' 'lib32-nvidia-390xx-libgl' "lib32-nvidia-utils=${pkgver}")
 
     cd "${_pkg}"/32
 
@@ -101,5 +105,5 @@ package_lib32-nvidia-390xx-utils() {
 
     rm -rf "${pkgdir}"/usr/{include,share,bin}
     mkdir -p "${pkgdir}/usr/share/licenses"
-    ln -s $_pkgbasename "${pkgdir}/usr/share/licenses/${pkgname}"
+    ln -s nvidia-utils "${pkgdir}/usr/share/licenses/lib32-nvidia-390xx-utils"
 }
